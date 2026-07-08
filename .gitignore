@@ -1,0 +1,71 @@
+# ============================================================
+# KalmanCoreCPP - .gitignore
+# ============================================================
+
+# ---------- Build output --------------------------------------
+build/
+build-*/
+out/
+cmake-build-*/
+
+# ---------- CMake internal files ------------------------------
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+cmake_install.cmake
+install_manifest.txt
+Testing/
+*.cmake
+!Doxyfile.in
+!CMakeLists.txt
+
+# ---------- Compiled binaries and libraries -------------------
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.lib
+
+# ---------- Doxygen output ------------------------------------
+docs/api/
+doxygen_warnings.log
+
+# ---------- Example / plot output -----------------------------
+*.csv
+*.png
+!docs/**/*.png
+!docs/**/*.svg
+
+# ---------- Python --------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# ---------- Editors and IDEs ----------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ---------- Coverage / profiling ------------------------------
+*.gcov
+*.gcda
+*.gcno
+coverage/
+lcov.info
+
+# ---------- Compile-database and misc -------------------------
+compile_commands.json
+.clangd/
+.cache/
