@@ -17,12 +17,10 @@ These aliases are defined in `common/include/kalmancore/Types.hpp`.
 
 The `KalmanFilter` class implements a linear discrete-time Kalman Filter for systems described by:
 
-```text
 $$
 x_k = A x_{k-1} + B u_k + w_k
 z_k = H x_k + v_k
 $$
-```
 
 where `w_k` and `v_k` are process and measurement noise with covariance matrices `Q` and `R`, respectively.
 
