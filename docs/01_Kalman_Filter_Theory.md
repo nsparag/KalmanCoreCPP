@@ -58,11 +58,7 @@ tells you **how much to trust its own output**.
 
 Consider a physical system whose state at time k is described by a vector:
 
-```
-
-x\_k ∈ ℝⁿ
-
-```
+$$x\_k ∈ ℝⁿ$$
 
 Examples of state vectors:
 
@@ -95,18 +91,16 @@ form**.
 The state at time k+1 is a linear function of the state at time k, plus
 process noise:
 
-```
+$$x\_{k+1} = A · x\_k + w\_k$$
 
-x\_{k+1} = A · x\_k + w\_k
-
-```
 
 Where:
 - **A** is the n×n state transition matrix (system dynamics)
-- **w_k** is process noise, assumed Gaussian: `w_k ~ N(0, Q)`
+- **$w_k$** is process noise, assumed Gaussian: $w_k \sim N(0, Q)$
 - **Q** is the n×n process noise covariance matrix
 
-The process noise `w_k` captures everything the model doesn't perfectly
+
+The process noise $w_k$ captures everything the model doesn't perfectly
 predict: unmodeled dynamics, external disturbances, discretization errors.
 
 ### Measurement Model
@@ -114,52 +108,46 @@ predict: unmodeled dynamics, external disturbances, discretization errors.
 The measurement at time k is a linear function of the state, plus measurement
 noise:
 
-```
 
-z\_k = H · x\_k + v\_k
-
-```
+$$z\_k = H · x\_k + v\_k$$
 
 Where:
-- **z_k** is the m×1 measurement vector
+- **$z_k$** is the m×1 measurement vector
 - **H** is the m×n measurement matrix (how state maps to sensor output)
-- **v_k** is measurement noise, Gaussian: `v_k ~ N(0, R)`
+- **$v_k$** is measurement noise, Gaussian: $v_k \sim N(0, R)$
 - **R** is the m×m measurement noise covariance matrix
 
-The measurement noise `v_k` represents sensor imperfections: thermal noise,
+The measurement noise $v_k$ represents sensor imperfections: thermal noise,
 quantization, calibration errors.
 
 ### Example: 1D Constant Velocity Tracking
 
-```
 
-State:        x\_k = \[position\_k]
-\[velocity\_k]
+State:
+
+$$x_k = \begin{bmatrix} \text{position}_k \\ \text{velocity}_k \end{bmatrix}$$
+
 
 State transition (with time step dt):
 
-```
-A = [1  dt]
-    [0   1]
-```
+$$A = \begin{bmatrix} 1 & dt \\ 0 & 1 \end{bmatrix}$$
 
 Measurement (observing position only):
 
-```
-H = [1  0]
-```
+
+$$H = \begin{bmatrix} 1 & 0 \end{bmatrix}$$
+
 
 This is the exact model used by example\_1d in KalmanCoreCPP.
 
-```
 
 ### Key Assumptions
 
 The Kalman Filter is optimal only when:
 
 1. **Linearity** — both process and measurement models are linear
-2. **Gaussian noise** — `w_k` and `v_k` are drawn from Gaussian distributions
-3. **Zero-mean noise** — both `w_k` and `v_k` have mean zero
+2. **Gaussian noise** — $w_k$ and $v_k$ are drawn from Gaussian distributions
+3. **Zero-mean noise** — both $w_k$ and $v_k$ have mean zero
 4. **Independence** — process noise, measurement noise, and initial state are
    mutually independent
 5. **Known statistics** — Q, R, and the initial state distribution are known
@@ -173,8 +161,6 @@ takes over — see `docs/02_Extended_Kalman_Filter_Theory.md`.
 ## The Two-Phase Cycle
 
 At each time step, the Kalman Filter performs two operations:
-
-```
 
 ```
     ┌─────────────┐
@@ -192,8 +178,6 @@ At each time step, the Kalman Filter performs two operations:
      (next cycle)
 ```
 
-```
-
 **Predict** propagates the state forward in time using the process model,
 increasing uncertainty. This gives the "a priori" estimate — what we expect
 before seeing the new measurement.
@@ -206,12 +190,14 @@ believe after seeing the measurement.
 
 Throughout this document:
 
+
 | Symbol | Meaning |
 |---|---|
-| x̂⁻_k | State estimate after predict (before measurement) |
-| x̂⁺_k | State estimate after update (after measurement) |
-| P⁻_k | Covariance after predict |
-| P⁺_k | Covariance after update |
+| $\hat{x}^-_k$ | State estimate after predict (before measurement) |
+| $\hat{x}^+_k$ | State estimate after update (after measurement) |
+| $P^-_k$ | Covariance after predict |
+| $P^+_k$ | Covariance after update |
+
 
 The superscripts `⁻` and `⁺` distinguish the two phases at the same time
 step.
@@ -227,11 +213,7 @@ by one time step, using only the process model.
 
 Applying the linear dynamics to the current estimate:
 
-```
-
-x̂⁻\_{k+1} = A · x̂⁺\_k
-
-```
+$$x̂⁻\_{k+1} = A · x̂⁺\_k$$
 
 This is deterministic — no measurement, no noise. Just the model saying
 "where we expect to be next."
@@ -241,14 +223,10 @@ This is deterministic — no measurement, no noise. Just the model saying
 The uncertainty propagates through the dynamics too, but process noise is
 added:
 
-```
+$$P⁻\_{k+1} = A · P⁺\_k · Aᵀ + Q$$
 
-P⁻\_{k+1} = A · P⁺\_k · Aᵀ + Q
-
-```
-
-The first term `A·P·Aᵀ` propagates the existing uncertainty through the
-dynamics. The second term `Q` adds new uncertainty due to modeling error.
+The first term $$A P A^T$$ propagates the existing uncertainty through the
+dynamics. The second term $Q$ adds new uncertainty due to modeling error.
 
 Key insight: **prediction always increases uncertainty** (Q is positive
 semi-definite). Without measurements, the filter becomes less and less
@@ -258,24 +236,16 @@ confident about its state.
 
 The state prediction comes from taking expectations:
 
-```
+$$\mathbb{E}[x_{k+1} \mid z_1, \dots, z_k] = A \cdot \mathbb{E}[x_k \mid z_1, \dots, z_k] = A \cdot \hat{x}^+_k$$
 
-E\[x\_{k+1} | z\_1,...,z\_k] = A · E\[x\_k | z\_1,...,z\_k]
-\= A · x̂⁺\_k
 
-```
-
-Because `w_k` has zero mean, it contributes nothing.
+Because $w_k$ has zero mean, it contributes nothing.
 
 The covariance prediction comes from computing:
 
-```
+$$\mathbb{E}[(x_{k+1} - \hat{x}^-_{k+1})(x_{k+1} - \hat{x}^-_{k+1})^T]$$
 
-E\[(x\_{k+1} - x̂⁻*{k+1})(x*{k+1} - x̂⁻\_{k+1})ᵀ]
-
-````
-
-which after algebra yields `A·P⁺·Aᵀ + Q`.
+which after algebra yields $$A P^+_k A^T + Q$$
 
 ### In Code
 
@@ -309,9 +279,7 @@ This is where Bayes' rule enters.
 The innovation (also called residual) is the difference between what we
 measured and what we predicted:
 
-```
-ỹ_k = z_k - H · x̂⁻_k
-```
+$$\tilde{y}_k = z_k - H \hat{x}^-_k$$
 
 This measures how "surprising" the measurement is. If the filter is
 well-tuned:
@@ -325,9 +293,7 @@ well-tuned:
 The uncertainty of the innovation combines state uncertainty and measurement
 noise:
 
-```
-S_k = H · P⁻_k · Hᵀ + R
-```
+$$S_k = H P^-_k H^T + R$$
 
 This tells us how much variation to expect in the innovation, given our
 current confidence and sensor noise.
@@ -336,9 +302,7 @@ current confidence and sensor noise.
 
 The Kalman gain balances trust between the prediction and the measurement:
 
-```
-K_k = P⁻_k · Hᵀ · S⁻¹_k
-```
+$$K_k = P^-_k H^T S^{-1}_k$$
 
 K has dimensions n×m. Each column tells us how much a component of the
 measurement should influence each component of the state.
@@ -347,9 +311,7 @@ measurement should influence each component of the state.
 
 Apply the correction weighted by the Kalman gain:
 
-```
-x̂⁺_k = x̂⁻_k + K_k · ỹ_k
-```
+$$\hat{x}^+_k = \hat{x}^-_k + K_k \tilde{y}_k$$
 
 If the innovation is zero, the state is unchanged. If the innovation is
 non-zero, the state moves toward the measurement, with distance determined by
@@ -361,15 +323,11 @@ Two mathematically equivalent forms — see the next section.
 
 Standard form:
 
-```
-P⁺_k = (I - K_k · H) · P⁻_k
-```
+$$P^+_k = (I - K_k H) P^-_k$$
 
 Joseph form (numerically robust):
 
-```
-P⁺_k = (I - K_k · H) · P⁻_k · (I - K_k · H)ᵀ + K_k · R · K_kᵀ
-```
+$$P^+_k = (I - K_k H) P^-_k (I - K_k H)^T + K_k R K_k^T$$
 
 Key insight: **update always decreases uncertainty** (or leaves it unchanged
 if K = 0). Measurements always help.
@@ -417,24 +375,31 @@ Consider two limiting behaviors:
 
 **Case 1: Measurement is perfect (R → 0)**
 
-```
-K = P·Hᵀ · (H·P·Hᵀ + 0)⁻¹ ≈ H⁻¹  (when H is invertible)
+$$
+\begin{aligned}
+K &= P H^T (H P H^T + 0)^{-1} \approx H^{-1} \quad \text{(when } H \text{ is invertible)} \\
+\\
+\hat{x}^+ &= \hat{x}^- + K(z - H\hat{x}^-) \\
+&= \hat{x}^- + H^{-1}z - \hat{x}^- \\
+&= H^{-1}z
+\end{aligned}
+$$
 
-x̂⁺ = x̂⁻ + K · (z - H·x̂⁻)
-    = x̂⁻ + H⁻¹ · z - x̂⁻
-    = H⁻¹ · z
-```
 
 The filter completely trusts the measurement. The state becomes whatever the
 measurement says.
 
 **Case 2: Measurement is useless (R → ∞)**
 
-```
-K → 0
+$$
+\begin{aligned}
+K &\rightarrow 0 \\
+\\
+\hat{x}^+ &= \hat{x}^- + 0 \cdot \tilde{y} \\
+&= \hat{x}^-
+\end{aligned}
+$$
 
-x̂⁺ = x̂⁻ + 0 · ỹ = x̂⁻
-```
 
 The filter completely ignores the measurement. The state is left at the
 prediction.
@@ -456,7 +421,7 @@ For a well-behaved system, K evolves as follows:
 2. Middle stage: K decreases as P shrinks
 3. Steady state: K stabilizes at a value determined by A, H, Q, R
 
-You can watch this by plotting `est_vel` in KalmanCoreCPP examples — the
+You can watch this by plotting $est_vel$ in KalmanCoreCPP examples — the
 convergence pattern reflects K evolving over time.
 
 ***
@@ -468,9 +433,7 @@ floating-point, they behave very differently.
 
 ### The Standard Form
 
-```
-P⁺ = (I - K·H) · P⁻
-```
+$$P^+ = (I - KH) P^-$$
 
 Compact, elegant, mathematically correct. Requires only one matrix
 multiplication.
@@ -485,9 +448,7 @@ long-running filters, P can:
 
 ### The Joseph Form
 
-```
-P⁺ = (I - K·H) · P⁻ · (I - K·H)ᵀ + K · R · Kᵀ
-```
+$$P^+ = (I - KH) P^- (I - KH)^T + KRK^T$$
 
 Both terms are symmetric and positive semi-definite by construction. The sum
 is guaranteed to remain symmetric and positive semi-definite regardless of
@@ -591,13 +552,7 @@ observability tells you in advance whether your filter can succeed.
 
 The pair `(A, H)` is **observable** if the observability matrix:
 
-```
-O = [H     ]
-    [H·A   ]
-    [H·A²  ]
-    [ ⋮    ]
-    [H·Aⁿ⁻¹]
-```
+$$\mathcal{O} = \begin{bmatrix} H \\ HA \\ HA^2 \\ \vdots \\ HA^{n-1} \end{bmatrix}$$
 
 has full rank (rank n).
 
@@ -619,13 +574,14 @@ If `(A, H)` is not observable:
 
 Take the 1D constant-velocity model:
 
-```
-A = [1  dt]     H = [1  0]
-    [0   1]
+$$
+\begin{aligned}
+A = \begin{bmatrix} 1 & dt \\ 0 & 1 \end{bmatrix} \quad &\text{and} \quad H = \begin{bmatrix} 1 & 0 \end{bmatrix} \\
+\\
+\mathcal{O} = \begin{bmatrix} H \\ HA \end{bmatrix} &= \begin{bmatrix} 1 & 0 \\ 1 & dt \end{bmatrix}
+\end{aligned}
+$$
 
-O = [H    ]  =  [1  0 ]
-    [H·A  ]     [1  dt]
-```
 
 Rank is 2 (full). So position AND velocity are observable from position
 measurements alone. This is why our 1D example can recover velocity — the
@@ -635,12 +591,14 @@ math guarantees it.
 
 Consider observing only the sum of two positions:
 
-```
-State: [x1, x2]     H = [1  1]
+$$
+\begin{aligned}
+H = \begin{bmatrix} 1 & 1 \end{bmatrix} \quad &\text{and} \quad A = I = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} \\
+\\
+\mathcal{O} = \begin{bmatrix} H \\ HA \end{bmatrix} &= \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix} \quad \text{(since } HA = \begin{bmatrix} 1 & 1 \end{bmatrix} I = \begin{bmatrix} 1 & 1 \end{bmatrix}\text{)}
+\end{aligned}
+$$
 
-O = [H  ]  =  [1  1]
-    [H·A]     [1  1]     (if A = I)
-```
 
 Rank is 1. We can estimate `x1 + x2` but never `x1` or `x2` individually.
 
@@ -667,10 +625,10 @@ This means:
 
 ### Steady-State Kalman Gain
 
-The steady-state Kalman gain `K_∞` is the solution to a Discrete Algebraic
+The steady-state Kalman gain $K_∞$ is the solution to a Discrete Algebraic
 Riccati Equation (DARE). For simple systems, closed-form solutions exist.
 
-Many industrial applications precompute K\_∞ offline and use it as a **constant
+Many industrial applications precompute $K\_∞$ offline and use it as a **constant
 gain**, avoiding the per-cycle matrix inversion entirely. This is called a
 **steady-state Kalman Filter** and runs 5-10× faster than the full recursive
 version.
@@ -679,9 +637,7 @@ version.
 
 For an observable system, the state estimation error has bounded variance:
 
-```
-E[(x - x̂)²] ≤ trace(P_∞)
-```
+$$\mathbb{E}[(x - \hat{x})^2] \le \text{trace}(P_\infty)$$
 
 This gives a **provable guarantee** on filter performance — a property that
 distinguishes Kalman filtering from ad-hoc smoothing methods.
@@ -692,11 +648,10 @@ distinguishes Kalman filtering from ad-hoc smoothing methods.
 
 The Kalman Filter is a recursive estimator for linear-Gaussian systems that:
 
-1. Represents state as a Gaussian distribution: `x ~ N(x̂, P)`
-2. Propagates this distribution through linear dynamics: `x̂⁻ = A·x̂⁺`,
-   `P⁻ = A·P⁺·Aᵀ + Q`
-3. Fuses measurements using Bayes' rule: `x̂⁺ = x̂⁻ + K·(z - H·x̂⁻)`,
-   `P⁺ = (I - K·H)·P⁻`
+1. Represents state as a Gaussian distribution: $x \sim \mathcal{N}(\hat{x}, P)$
+2. Propagates this distribution through linear dynamics: $\hat{x}^-_{k} = A \hat{x}^+_{k-1}$, $P^- = A P^+ A^T + Q$
+3. Fuses measurements using Bayes' rule: $\hat{x}^+ = \hat{x}^- + K(z - H\hat{x}^-)$, $P^+ = \left(I - KH\right) P^-$
+
 4. Optimally balances model and measurement via the Kalman gain K
 
 Under its assumptions, no other estimator can do better in a mean-square-error
@@ -706,16 +661,26 @@ sense.
 
 If you remember nothing else, remember these two:
 
-```
-Predict:  x̂⁻ = A · x̂⁺
-          P⁻ = A · P⁺ · Aᵀ + Q
+Predict:
+$$
+\begin{aligned}
+\hat{x}^- &= A \hat{x}^+ \\
+P^- &= A P^+ A^T + Q
+\end{aligned}
+$$
 
-Update:   ỹ = z - H · x̂⁻
-          S = H · P⁻ · Hᵀ + R
-          K = P⁻ · Hᵀ · S⁻¹
-          x̂⁺ = x̂⁻ + K · ỹ
-          P⁺ = (I - K·H) · P⁻
-```
+
+Update:
+$$
+\begin{aligned}
+\tilde{y} &= z - H \hat{x}^- \\
+S &= H P^- H^T + R \\
+K &= P^- H^T S^{-1} \\
+\hat{x}^+ &= \hat{x}^- + K \tilde{y} \\
+P^+ &= (I - KH) P^-
+\end{aligned}
+$$
+
 
 Everything else in the theory is either a derivation or a numerical
 consideration.
