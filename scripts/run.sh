@@ -12,6 +12,7 @@
 #     1d   Run the 1D constant-velocity tracker.
 #     2d   Run the 2D constant-velocity tracker.
 #     3d   Run the 3D constant-velocity tracker.
+#     kitti  Run the KITTI real-data vehicle tracker.
 #
 # Options:
 #     -h, --help       Show this help and exit.
@@ -49,7 +50,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         -h|--help)  usage ;;
         --save)     SAVE_PATH="$2"; shift 2 ;;
-        1d|2d|3d)   EXAMPLE="$1";   shift ;;
+        1d|2d|3d|kitti)   EXAMPLE="$1";   shift ;;
         *)
             echo "Unknown argument: $1" >&2
             echo "Run '$0 --help' for usage." >&2
@@ -64,7 +65,11 @@ if [[ -z "${EXAMPLE}" ]]; then
     exit 2
 fi
 
-BINARY="${EXAMPLES_DIR}/example_${EXAMPLE}"
+if [[ "${EXAMPLE}" == "kitti" ]]; then
+    BINARY="${EXAMPLES_DIR}/kitti/kitti_tracking"
+else
+    BINARY="${EXAMPLES_DIR}/example_${EXAMPLE}"
+fi
 
 # ------------------------------------------------------------
 # Build if the binary does not exist

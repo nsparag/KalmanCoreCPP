@@ -33,3 +33,9 @@ target_link_libraries(example_3d
     PRIVATE
         KalmanCoreCPP::KF
 )
+
+# ------------------------------------------------------------
+# KITTI real-data case study
+# ------------------------------------------------------------
+
+add_subdirectory(kitti)

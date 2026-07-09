@@ -187,6 +187,22 @@ k,true_x,true_y,true_z,meas_x,meas_y,meas_z,est_x,est_y,est_z,est_vx,est_vy,est_
 
 ***
 
+## Real-Data Example: KITTI Vehicle Tracking
+
+Beyond the three synthetic demos, the library includes a real-data case
+study tracking a vehicle on the KITTI benchmark. See
+docs/05_KITTI_Case_Study.md for the full analysis, including the
+process-noise tuning trade-off and RMSE results.
+
+Run it with:
+
+```bash
+./scripts/run.sh kitti --save trajectory_kitti.csv
+python3 tools/plot_trajectory.py trajectory_kitti.csv
+
+
+***
+
 ## Reproducibility
 
 Every example uses a fixed random seed (`std::mt19937(42)`), so running
